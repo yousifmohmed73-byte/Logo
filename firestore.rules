@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.uid == "2iITWpzO5UTqNBYKGkyBdeLGtxz2";
+    }
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "قيد المراجعة";
+      allow read: if signedIn()
+        && (resource.data.uid == request.auth.uid || isOwner());
+      allow update, delete: if isOwner();
+    }
+  }
+}
